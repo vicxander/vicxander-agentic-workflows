@@ -224,6 +224,23 @@ class WorkflowValidatorTests(unittest.TestCase):
         validator.check_claude_agent_color("fixture", "ultraviolet")
         self.assert_error_contains("color must be one of")
 
+    def test_claude_agent_model_allows_optional_subagent_alias_pin(self) -> None:
+        for role in ("architect", "coder", "tester", "reviewer"):
+            for model in ("inherit", "opus", "sonnet", "haiku", "fable"):
+                validator.check_claude_agent_model("fixture", role, model)
+        validator.check_claude_agent_model("fixture", "orchestrator", "inherit")
+        self.assertEqual(validator.errors, [])
+
+        for role, model in (
+            ("orchestrator", "opus"),
+            ("coder", "claude-sonnet-5-5"),
+            ("tester", ""),
+        ):
+            with self.subTest(role=role, model=model):
+                validator.errors.clear()
+                validator.check_claude_agent_model("fixture", role, model)
+                self.assert_error_contains("model must be one of")
+
     def test_unknown_role_set_is_rejected_without_lookup_failure(self) -> None:
         self.assertTrue(validator.has_exact_role_set(set(validator.EXPECTED_ROLES)))
         mutated = set(validator.EXPECTED_ROLES)

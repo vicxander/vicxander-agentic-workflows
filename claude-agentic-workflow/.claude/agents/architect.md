@@ -42,8 +42,8 @@ Include:
 - `Economy`, `Balanced`, or `Thorough` efficiency profile; advisory token budget;
   validation/review/closeout reserve; retry limit; integration mode; and local-metrics preference
 - capability-preflight constraints and each planned subagent's spawn-value rationale
-- capability-based model/reasoning routing availability; keep inherited user/session settings and
-  never hardcode model IDs or effort
+- capability-based model/reasoning routing availability and any project role pins; keep
+  inherited user/session settings and never hardcode model IDs or effort
 - source request, requirements, findings, and skills
 - shared task packet with objective, stable acceptance-criteria IDs, relevant files and symbols,
   constraints, non-goals, approved decisions, exact validation commands, and evidence baseline

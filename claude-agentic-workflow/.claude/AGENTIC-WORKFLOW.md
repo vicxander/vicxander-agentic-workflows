@@ -192,8 +192,9 @@ Architect, Coder, Tester, or Reviewer role transition in the main session, prese
 write and approval constraints, and reports that no subagent ran.
 
 Claude Code background subagents may have limited tools or nested-delegation support. Preflight
-those constraints, wait for every started worker, and report actual behavior. Agent profiles keep
-`model: inherit` and omit effort. Capability-based model or reasoning routing is permitted only
+those constraints, wait for every started worker, and report actual behavior. Agent profiles ship
+with `model: inherit` and omit effort; a project may opt in to a per-role alias pin as described in
+Model, Effort, And Thinking. Capability-based model or reasoning routing is permitted only
 when the runtime exposes a compatible choice and the user has not fixed the setting; do not
 hardcode model IDs, override user settings, or claim a routing change that did not occur.
 
@@ -488,8 +489,15 @@ a lower rating.
 
 ## Model, Effort, And Thinking
 
-Agent profiles use `model: inherit` and omit `effort`.
+Agent profiles ship with `model: inherit` and omit `effort`.
 
+- Optional per-role pinning: a project owner may set an Architect, Coder, Tester, or Reviewer
+  profile's `model` to a version-free alias (`opus`, `sonnet`, `haiku`, or `fable`). Orchestrator
+  stays `model: inherit` because it runs as the main session. Never pin a full model ID; aliases
+  track the current model so the profile does not go stale. A pin is a project choice: record it in
+  the plan's runtime constraints and report it rather than presenting it as routing.
+- Suggested starting pins when cost matters: Architect and Reviewer `opus`; Coder `sonnet`
+  (`opus` for difficult nodes); Tester `sonnet`, or `haiku` for routine command runs.
 - Explicit user and session settings win.
 - Extended thinking follows the main session configuration.
 - Do not silently downgrade any role when the user selected higher rigor.
