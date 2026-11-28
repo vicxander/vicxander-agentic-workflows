@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -240,6 +241,47 @@ class WorkflowValidatorTests(unittest.TestCase):
                 validator.errors.clear()
                 validator.check_claude_agent_model("fixture", role, model)
                 self.assert_error_contains("model must be one of")
+
+    def test_frontmatter_pass_accepts_pinned_subagent_and_rejects_bad_pins(self) -> None:
+        sources = (
+            "github-copilot-agentic-workflow/.github/agents",
+            "github-copilot-agentic-workflow/.github/skills/SKILL-TEMPLATE.md",
+            "claude-agentic-workflow/.claude/agents",
+            "claude-agentic-workflow/.claude/skills/SKILL-TEMPLATE.md",
+            "claude-agentic-workflow/.claude/skills/agentic-workflow/SKILL.md",
+            "codex-agentic-workflow/.agents/skills/SKILL-TEMPLATE.md",
+        )
+        cases = (
+            ("coder.md", "model: sonnet", True),
+            ("coder.md", "model: claude-sonnet-5-5", False),
+            ("orchestrator.md", "model: opus", False),
+        )
+        for filename, replacement, valid in cases:
+            with self.subTest(filename=filename, replacement=replacement):
+                validator.errors.clear()
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    for source in sources:
+                        origin = validator.ROOT / source
+                        target = root / source
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        if origin.is_dir():
+                            shutil.copytree(origin, target)
+                        else:
+                            shutil.copyfile(origin, target)
+                    agent = root / "claude-agentic-workflow/.claude/agents" / filename
+                    agent.write_text(
+                        agent.read_text(encoding="utf-8").replace(
+                            "model: inherit", replacement, 1
+                        ),
+                        encoding="utf-8",
+                    )
+                    with mock.patch.object(validator, "ROOT", root):
+                        validator.check_frontmatter_files()
+                if valid:
+                    self.assertEqual(validator.errors, [])
+                else:
+                    self.assert_error_contains("model must be one of")
 
     def test_unknown_role_set_is_rejected_without_lookup_failure(self) -> None:
         self.assertTrue(validator.has_exact_role_set(set(validator.EXPECTED_ROLES)))

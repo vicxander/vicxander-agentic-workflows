@@ -496,8 +496,13 @@ Agent profiles ship with `model: inherit` and omit `effort`.
   stays `model: inherit` because it runs as the main session. Never pin a full model ID; aliases
   track the current model so the profile does not go stale. A pin is a project choice: record it in
   the plan's runtime constraints and report it rather than presenting it as routing.
-- Suggested starting pins when cost matters: Architect and Reviewer `opus`; Coder `sonnet`
-  (`opus` for difficult nodes); Tester `sonnet`, or `haiku` for routine command runs.
+- Precedence: a profile pin is a deliberate project default, not a user setting. When the user fixed
+  a model or asked for higher rigor than a pin provides, Orchestrator overrides the pin for that
+  worker at spawn time where the runtime allows it; otherwise it reports the shortfall and asks
+  before continuing. Never silently run a role below the rigor the user asked for.
+- Suggested starting pins when cost matters: Architect and Reviewer `opus`; Coder and Tester
+  `sonnet`. Keep Tester at or above the Coder's level for regression analysis and difficult
+  failures, and avoid `haiku` for any role that produces approval or regression evidence.
 - Explicit user and session settings win.
 - Extended thinking follows the main session configuration.
 - Do not silently downgrade any role when the user selected higher rigor.
