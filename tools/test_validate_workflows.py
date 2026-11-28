@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -223,6 +224,64 @@ class WorkflowValidatorTests(unittest.TestCase):
         validator.errors.clear()
         validator.check_claude_agent_color("fixture", "ultraviolet")
         self.assert_error_contains("color must be one of")
+
+    def test_claude_agent_model_allows_optional_subagent_alias_pin(self) -> None:
+        for role in ("architect", "coder", "tester", "reviewer"):
+            for model in ("inherit", "opus", "sonnet", "haiku", "fable"):
+                validator.check_claude_agent_model("fixture", role, model)
+        validator.check_claude_agent_model("fixture", "orchestrator", "inherit")
+        self.assertEqual(validator.errors, [])
+
+        for role, model in (
+            ("orchestrator", "opus"),
+            ("coder", "claude-sonnet-5-5"),
+            ("tester", ""),
+        ):
+            with self.subTest(role=role, model=model):
+                validator.errors.clear()
+                validator.check_claude_agent_model("fixture", role, model)
+                self.assert_error_contains("model must be one of")
+
+    def test_frontmatter_pass_accepts_pinned_subagent_and_rejects_bad_pins(self) -> None:
+        sources = (
+            "vicxander-agentic-workflows-for-github-copilot/.github/agents",
+            "vicxander-agentic-workflows-for-github-copilot/.github/skills/SKILL-TEMPLATE.md",
+            "vicxander-agentic-workflows-for-claude/.claude/agents",
+            "vicxander-agentic-workflows-for-claude/.claude/skills/SKILL-TEMPLATE.md",
+            "vicxander-agentic-workflows-for-claude/.claude/skills/agentic-workflow/SKILL.md",
+            "vicxander-agentic-workflows-for-codex/.agents/skills/SKILL-TEMPLATE.md",
+        )
+        cases = (
+            ("coder.md", "model: sonnet", True),
+            ("coder.md", "model: claude-sonnet-5-5", False),
+            ("orchestrator.md", "model: opus", False),
+        )
+        for filename, replacement, valid in cases:
+            with self.subTest(filename=filename, replacement=replacement):
+                validator.errors.clear()
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    for source in sources:
+                        origin = validator.ROOT / source
+                        target = root / source
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        if origin.is_dir():
+                            shutil.copytree(origin, target)
+                        else:
+                            shutil.copyfile(origin, target)
+                    agent = root / "vicxander-agentic-workflows-for-claude/.claude/agents" / filename
+                    agent.write_text(
+                        agent.read_text(encoding="utf-8").replace(
+                            "model: inherit", replacement, 1
+                        ),
+                        encoding="utf-8",
+                    )
+                    with mock.patch.object(validator, "ROOT", root):
+                        validator.check_frontmatter_files()
+                if valid:
+                    self.assertEqual(validator.errors, [])
+                else:
+                    self.assert_error_contains("model must be one of")
 
     def test_unknown_role_set_is_rejected_without_lookup_failure(self) -> None:
         self.assertTrue(validator.has_exact_role_set(set(validator.EXPECTED_ROLES)))

@@ -31,6 +31,8 @@ CLAUDE_AGENT_COLORS = {
     "pink",
     "cyan",
 }
+# Version-free aliases only, so an opt-in role pin never hardcodes a provider model ID.
+CLAUDE_AGENT_MODEL_ALIASES = {"opus", "sonnet", "haiku", "fable"}
 IGNORED_PARTS = {".git", "__pycache__"}
 TEXT_NAMES = {"LICENSE", ".gitattributes"}
 TEXT_SUFFIXES = {".cff", ".json", ".md", ".py", ".toml", ".txt", ".yaml", ".yml"}
@@ -4291,6 +4293,15 @@ def check_claude_agent_color(label: str, color: str) -> None:
     )
 
 
+def check_claude_agent_model(label: str, role: str, model: str) -> None:
+    """Allow an opt-in subagent alias pin; the main-session Orchestrator always inherits."""
+    allowed = {"inherit"} if role == "orchestrator" else {"inherit", *CLAUDE_AGENT_MODEL_ALIASES}
+    check(
+        model in allowed,
+        f"{label} model must be one of {sorted(allowed)}; found {model!r}",
+    )
+
+
 def check_frontmatter_files() -> None:
     github_agents = sorted(
         (ROOT / "vicxander-agentic-workflows-for-github-copilot/.github/agents").glob("*.agent.md")
@@ -4449,10 +4460,7 @@ def check_frontmatter_files() -> None:
             tools,
             expected_tools,
         )
-        check(
-            fields.get("model") == "inherit",
-            f"{relative(path)} must use model: inherit",
-        )
+        check_claude_agent_model(relative(path), name, fields.get("model", ""))
         if name == "orchestrator":
             check(
                 fields.get("memory") == "project",

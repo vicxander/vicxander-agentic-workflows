@@ -96,6 +96,7 @@ Perform once per task and repeat only when a material capability change or failu
 | Build and test commands |  |  |  |
 | Context/token observability |  |  |  |
 | Capability-based model/reasoning routing | Inherited or unavailable |  | Never override user/session settings |
+| Project role model pins (`model` alias in agent profiles) | None |  | List each pinned role and alias; a pin never overrides user/session settings |
 | Safe parallel write capacity |  |  |  |
 
 ## Source Inputs

@@ -192,9 +192,13 @@ Blocked validation means the Definition of Done is blocked.
 
 ## Model And Effort
 
-Markdown cannot change the model, effort, or extended-thinking settings.
+Instruction Markdown cannot change the model, effort, or extended-thinking settings. The only
+exception is an agent profile's optional `model` alias pin, which is a project default that never
+overrides an explicit user or session setting.
 
-- Agent profiles use `model: inherit` and omit `effort`, so session effort is inherited.
+- Agent profiles ship with `model: inherit` and omit `effort`, so session effort is inherited. A
+  project may pin a non-Orchestrator role to a model alias (`opus`, `sonnet`, `haiku`, `fable`),
+  never a full model ID; see `.claude/AGENTIC-WORKFLOW.md` for precedence.
 - Explicit user and session settings win.
 - Do not silently downgrade a role when the user selected higher rigor for the workflow.
 - If capability routing is unavailable, continue with inherited settings and record the limitation;

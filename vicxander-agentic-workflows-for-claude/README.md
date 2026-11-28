@@ -469,7 +469,11 @@ teams must not be used to parallelize dependent stages across that gate.
 
 ## Runtime Notes
 
-- Agent profiles use `model: inherit`.
+- Agent profiles ship with `model: inherit`. To trade cost for rigor per role, you may set an
+  Architect, Coder, Tester, or Reviewer profile's `model` to `opus`, `sonnet`, `haiku`, or
+  `fable`. Orchestrator always inherits. Use aliases only, never full model IDs; this
+  repository's validator rejects them in the shipped profiles, so run it on your copies too. A
+  suggested split is Architect and Reviewer on `opus`, Coder and Tester on `sonnet`.
 - They omit `effort`, so the session's effort level is inherited.
 - Extended thinking follows the active session configuration.
 - Project instructions cannot change model or reasoning settings by themselves.
