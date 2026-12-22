@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">VicXander Agentic Workflows</title>
+  <desc id="desc">Three paths converge on an approval gate and leave as one approved path.</desc>
+  <rect width="512" height="512" rx="112" fill="#14213D"/>
+  <g fill="none" stroke="#F8FAFC" stroke-width="24" stroke-linecap="round">
+    <path d="M84 144C140 144 116 256 172 256"/>
+    <path d="M84 256H240"/>
+    <path d="M84 368C140 368 116 256 172 256"/>
+    <path d="M240 256H420"/>
+  </g>
+  <g fill="#F8FAFC">
+    <circle cx="84" cy="144" r="32"/>
+    <circle cx="84" cy="256" r="32"/>
+    <circle cx="84" cy="368" r="32"/>
+    <circle cx="420" cy="256" r="52"/>
+  </g>
+  <path d="M248 180L324 256L248 332L172 256Z" fill="#F59E0B" stroke="#14213D" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M396 257L413 274L444 240" fill="none" stroke="#14213D" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
